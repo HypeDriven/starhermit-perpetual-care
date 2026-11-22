@@ -35,8 +35,8 @@
     "favicon.png": {"sha256": "9a7b80264ca4b1def505f8f84ac20d5c2ada61efac5ac23ad69f176c82ad89d9", "size": 6351},
     "favicon.png.ktx2": {"sha256": "d04e290f869ee882e1b19c4d110311aa95188a4fca5efcf6b2bbd63320729ca4", "size": 87776},
     "favicon.svg": {"sha256": "8fee6701c617f9a56a6ac38f458d47a2156cf303ee4f1d04a017c379d49a14c3", "size": 331},
-    "index.html": {"sha256": "5b992fef33f50a500e1e8d2c55f15c6ed17e893c2f1fdee2c5e32e4dc81ff8b0", "size": 1787},
-    "spec.md": {"sha256": "e2eaa665ecd7950400b435593018c33a2fdf77a4f8f6878944665a0b5e2dd080", "size": 2447},
+    "index.html": {"sha256": "54fc041420d7f20183d44895db1d9a50375912b6cb6eed08264a9567365eb6b0", "size": 1787},
+    "spec.md": {"sha256": "ebf8a417d31656bfae9cb13464c0b687bbd26e7b5fba25aaa389a2ab913fec95", "size": 2833},
     "src/catalogue.js": {"sha256": "2b8c5be0591f37eedf9da79bf27e5d4483ad9fae6ddd479374ee202c55cc8b36", "size": 6076},
     "src/l10n/font.ts": {"sha256": "7f1628951943bd20cc3afa3ead0ad5ef2b5d9415683a7bd74953a40cbf5fd142", "size": 6298},
     "src/l10n/menu.ts": {"sha256": "171e533d03753e0a0194559a1e96a4b91d8fe2d68d690825e4565f6d39d469ca", "size": 6317},
@@ -48,9 +48,9 @@
     "src/management.js": {"sha256": "ba5cda107bc3e7490fbd798cd51b85451b37cdc83087df8b17b7c2199ccca3b8", "size": 14281},
     "src/model.js": {"sha256": "88e25b4f43dbddefefb693d6ee165223ad01225cc9c5358df4884a1e88ab6946", "size": 37617},
     "src/operations.js": {"sha256": "ac527aac3e608a3e4edf4b4e62671b13b0314be94f048ca48d234bf7b2029483", "size": 4874},
-    "src/render.js": {"sha256": "74b7fd8880af54ce79bdffb46c8e79c25428caccba61c45ab6394e4a240465ae", "size": 17906},
+    "src/render.js": {"sha256": "8c747671dffa2e56df5747705d8df7f6deef30f6ff0ca08b1ab910b6fb881fb5", "size": 18012},
     "src/sound.js": {"sha256": "bf1f1491e3b8fd3008dbb7a0b1fa3f679e9a925e40202162e7dd76e5aa80531e", "size": 1465},
-    "starhermit.txt": {"sha256": "3b4e5faf45fca389269db63bca3d9f6edc97adeed221c38e732c5eeeff5bcf73", "size": 1606}
+    "starhermit.txt": {"sha256": "9b1bf1e545e3c37c0aa8fd74fb05a47ec9910610504a37627f85c01656416f44", "size": 1629}
   },
   "excluded": ["README.md", "coverart.png", "package.json", "publication.json", "tests/", "tools/"],
   "format": 1

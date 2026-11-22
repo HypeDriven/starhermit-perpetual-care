@@ -144,7 +144,7 @@ export function preview(data){
  for(const [xx,zz,ww,dd] of [[x,z,w,.06],[x,z+h-.06,w,.06],[x,z,.06,h],[x+w-.06,z,.06,h]])box(ghosts,xx+ww/2,.16,zz+dd/2,ww,.06,dd,data.ok?'#527f62':'#ad544a');
 }
 export function update(s,time,selected=null,showFlow=false){
- const f=frame();if(f.levelIndex!==lastLevel){renderer.shadowMap.enabled=f.levelIndex>=2;renderer.ao=f.levelIndex>=4?{radius:.6,intensity:.55}:null;renderer.bloom=null;renderer.grade=f.levelIndex>=2?{contrast:.08,saturation:.95,vignette:{amount:.12}}:null;renderer.antialias=f.levelIndex>=4?'smaa':f.levelIndex>=2?'fxaa':'off';lastLevel=f.levelIndex;}
+ const f=frame();if(f.levelIndex!==lastLevel){renderer.shadowMap.enabled=f.levelIndex>=2;renderer.ao=f.levelIndex>=4?{radius:.6,intensity:.55}:null;renderer.bloom=null;renderer.grade=f.levelIndex>=2?{contrast:.08,saturation:.95,vignette:{amount:.12}}:null;renderer.antialias=f.levelIndex>=4?'smaa':f.levelIndex>=2?'fxaa':'off';renderer.motionBlur=f.levelIndex>=4?{intensity:.25,samples:8,maxPixels:16,targetFps:60,camera:false}:null;lastLevel=f.levelIndex;}
  if(revision!==s.revision||drawnVersion!==modelVersion)rebuild(s);
  if(litterRevision!==s.litterRevision){rubbish.clear();for(const l of s.litter){const m=orb(rubbish,l.x,.15,l.z,.13,'#ceb99c');m.scale.set(.18,.045,.14);m.rotation.y=l.id*.8;}litterRevision=s.litterRevision;}
  if(lastWallMode!==wallMode||update.lastRotation!==cam.rotation){
