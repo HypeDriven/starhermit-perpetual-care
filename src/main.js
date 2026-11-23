@@ -1,3 +1,4 @@
+import { showCursor } from "./cursor.js";
 import { localizedDrawOptions as __l10nDrawOptions } from "./l10n/font.js";
 import { withLanguageRender as __l10nRender } from "./l10n/menu.js";
 // localization-runtime:attached
@@ -23,7 +24,7 @@ let knownResearch=0,knownContracts=0,knownFailures=0,knownRating=0;
 const SAVE='perpetual-care-hospital-v2';
 function save(){try{storage.setJson(SAVE,s);}catch{notice('The save could not be written.');}}
 onQuit(save);onSuspend(save);
-onStart(()=>{try{const restored=M.restoreSave(storage.getJson(SAVE));if(restored){s=restored;tool={kind:'select'};tab='hospital';notice('Hospital restored. Take a moment before resuming.');}}catch{}view.init();sound.init();lastCured=s.cured;knownResearch=s.research.completed.length;knownContracts=s.contractsWon;knownFailures=s.contractsFailed;knownRating=s.rating;});
+onStart(()=>{showCursor();try{const restored=M.restoreSave(storage.getJson(SAVE));if(restored){s=restored;tool={kind:'select'};tab='hospital';notice('Hospital restored. Take a moment before resuming.');}}catch{}view.init();sound.init();lastCured=s.cured;knownResearch=s.research.completed.length;knownContracts=s.contractsWon;knownFailures=s.contractsFailed;knownRating=s.rating;});
 function notice(t){toast=t;toastTimer=4;}
 function result(r,success=''){if(!r.ok){notice(r.error);sound.cue('error');return false;}sound.cue('build');if(success)notice(success);save();return true;}
 function cancel(){anchor=null;pending=null;tool={kind:'select'};view.disposePreview();}
@@ -333,7 +334,7 @@ onUpdate(__l10nRender(dt=>{
   if(toastTimer>0){const w=Math.min(mobile?W-28:620,W-40),x=mobile?14:(W+310-w)/2,y=mobile?panelRect.y-43:H-194;rect(x,y,w,34,C.dark,7);text(toast,x+w/2,y+11,mobile?10:12,'#fff8e6',500,'sans-serif','center');}
  }else view.disposePreview();
  modalUI();sound.update(f.focused&&!f.overlayOpen);
- const hot=buttons.some(b=>!b.disabled&&p&&p.x/U>=b.x&&p.x/U<=b.x+b.w&&p.y/U>=b.y&&p.y/U<=b.y+b.h);setCursor(hot?'pointer':hoverTile&&tool.kind!=='select'?'crosshair':'default');
+ const hot=buttons.some(b=>!b.disabled&&p&&p.x/U>=b.x&&p.x/U<=b.x+b.w&&p.y/U>=b.y&&p.y/U<=b.y+b.h);if(hot)setCursor('pointer');else if(hoverTile&&tool.kind!=='select')setCursor('crosshair');else showCursor();
 }));
 
 // localization-runtime:menu

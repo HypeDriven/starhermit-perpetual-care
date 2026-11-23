@@ -1,0 +1,6 @@
+# Runtime-synthesized audio | event id | description | context
+click (synthesized) | click | Short soft interface tick | Button and management actions
+build (synthesized) | build | Rising three-note construction cue | Successful building and management actions
+error (synthesized) | error | Descending two-note denial | Rejected actions
+cure (synthesized) | cure | Rising three-note reward cue | Cures, research and contract completion
+../assets/audio/hospital.ogg | music | Quiet hospital music bed | Loop while the hospital is active
