@@ -22,9 +22,9 @@
       "pinnedCommitSha": null,
       "deployedCommitSha": null,
       "deployError": null,
-      "deployedAt": "2026-11-26T15:38:15.779816+00:00",
+      "deployedAt": "2026-11-26T22:28:27.239657+00:00",
       "externalLaunchUrl": null,
-      "engineVersion": "1.50.0",
+      "engineVersion": "1.51.0",
       "deployWarning": null
     },
     "description": "Build and run your own hospital. Expand and furnish departments, manage supplies and staff, research better care and guide patients through diagnosis, treatment and follow-up on the way to three stars.",
@@ -36,18 +36,18 @@
     "links": [],
     "isDisabled": false
   },
-  "publishedAt": "2026-11-26T15:38:14.882Z",
-  "sourceCommit": "bdbe20b65f08df8c4c3340bc8a113f3466b552e3",
-  "bytesReceived": 9880624,
-  "archiveSha256": "8096830d2d6124ed1014e03b64b6f9281a897362d63650cc9c5a2a74175d96b7",
+  "publishedAt": "2026-11-26T22:28:27.643Z",
+  "sourceCommit": "0af21386074e8195a8d94b5ca7b34ae85e591d63",
+  "bytesReceived": 9880603,
+  "archiveSha256": "7c9707234426c21bfe934619e142d45886adf8e97b735d78a4826d3523604e0c",
   "result": {
     "clientPublished": true,
     "serverImageLoaded": false,
     "imageDigest": null,
-    "bytesReceived": 9880624,
+    "bytesReceived": 9880603,
     "mode": "replace",
     "filesRemoved": 0,
-    "engineVersion": "1.50.0",
+    "engineVersion": "1.51.0",
     "deployWarning": null
   },
   "validation": {
