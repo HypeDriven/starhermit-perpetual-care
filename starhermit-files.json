@@ -35,9 +35,9 @@
     "favicon.png": {"sha256": "9a7b80264ca4b1def505f8f84ac20d5c2ada61efac5ac23ad69f176c82ad89d9", "size": 6351},
     "favicon.png.ktx2": {"sha256": "d04e290f869ee882e1b19c4d110311aa95188a4fca5efcf6b2bbd63320729ca4", "size": 87776},
     "favicon.svg": {"sha256": "8fee6701c617f9a56a6ac38f458d47a2156cf303ee4f1d04a017c379d49a14c3", "size": 331},
-    "index.html": {"sha256": "05d8f0cf309601ba9ec5a6d3666e3854e3c0cdcb51d550a8ef6c412b5c6f7984", "size": 1787},
+    "index.html": {"sha256": "5e7afe51ba8ec9c73fe4635e1c555125119f6a06e145c08dfff407367035356f", "size": 1787},
     "sfx/manifest.txt": {"sha256": "a26c3ece627d25d6f09b170177526db17c3d6cb0db2f84b3dde54519698bfaea", "size": 536},
-    "spec.md": {"sha256": "15d27067bc7896edb9def7cdc0a98cb9c0385251318f75b0533afd454b3f66c0", "size": 2833},
+    "spec.md": {"sha256": "23bfe8fd31e2e937f276406df8d348880db672e94a3a9ea412a306a6148a8883", "size": 3107},
     "src/catalogue.js": {"sha256": "2b8c5be0591f37eedf9da79bf27e5d4483ad9fae6ddd479374ee202c55cc8b36", "size": 6076},
     "src/cursor.ts": {"sha256": "30615acdd60490b3b176e701ccf264c350fb9debe0eab4e60f502203385e31ee", "size": 988},
     "src/l10n/font.ts": {"sha256": "7f1628951943bd20cc3afa3ead0ad5ef2b5d9415683a7bd74953a40cbf5fd142", "size": 6298},
@@ -52,7 +52,7 @@
     "src/operations.js": {"sha256": "ac527aac3e608a3e4edf4b4e62671b13b0314be94f048ca48d234bf7b2029483", "size": 4874},
     "src/render.js": {"sha256": "8c747671dffa2e56df5747705d8df7f6deef30f6ff0ca08b1ab910b6fb881fb5", "size": 18012},
     "src/sound.js": {"sha256": "bf1f1491e3b8fd3008dbb7a0b1fa3f679e9a925e40202162e7dd76e5aa80531e", "size": 1465},
-    "starhermit.txt": {"sha256": "66563f1d78a94ece5d325f510c3c7ae346c1e076c26273b3be6202bab2e4298c", "size": 1629}
+    "starhermit.txt": {"sha256": "c0c6619f2a9ee11dc297039ebab58272f5cea5558c51404effc5f703fe60cafe", "size": 1629}
   },
   "excluded": ["README.md", "coverart.png", "package.json", "publication.json", "tests/", "tools/"],
   "format": 1
