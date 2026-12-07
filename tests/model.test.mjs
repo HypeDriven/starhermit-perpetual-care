@@ -78,6 +78,35 @@ test('the previous hospital save migrates in place without losing rooms, patient
  for(const p of old.patients)for(const k of ['thirst','bladder','confidence','attempts','urgency','amenity','seat','bed','arrived'])delete p[k];
  const restored=M.restoreSave(old);assert.ok(restored);assert.equal(restored.cash,s.cash);assert.equal(restored.rooms.length,s.rooms.length);assert.equal(restored.patients.length,s.patients.length);assert.equal(restored.policies.fees,100);assert.ok(M.validSave(restored));run(restored,10);assert.ok(M.validSave(restored));
 });
+test('insurer referrals change only future case mix and keep coverage through saving and switching plans',()=>{
+ const legacy=hospital();delete legacy.insurer;
+ const baseline=M.restoreSave(legacy);assert.equal(baseline.insurer,null);
+ const eligible=M.CONDITIONS.filter(c=>!c.unlock);
+ for(const roll of [.1,.4,.6,.9])assert.deepEqual(M.referral(baseline,eligible,roll),{condition:eligible[Math.floor(roll*eligible.length)],insurer:null});
+ for(const [id,department] of [['cedar','pharmacy'],['harbor','ward']]){
+  assert.ok(M.selectInsurer(baseline,id).ok);
+  const cases=Array.from({length:100},(_,i)=>M.referral(baseline,eligible,(i+.5)/100));
+  assert.equal(cases.filter(c=>c.insurer===id&&c.condition.treatment===department).length,75);
+  assert.equal(cases.filter(c=>!c.insurer&&c.condition.treatment!==department).length,25);
+ }
+ assert.equal(M.selectInsurer(baseline,'invalid').ok,false);
+ assert.equal(baseline.insurer,'harbor');
+ assert.ok(M.selectInsurer(baseline,'cedar').ok);
+ baseline.seed=73;
+ M.setOpen(baseline,true);run(baseline,8.5);
+ const initial=baseline.patients[0];
+ assert.equal(initial.insurer,'cedar');
+ assert.equal(M.CONDITIONS[initial.condition].treatment,'pharmacy');
+ assert.ok(M.selectInsurer(baseline,'harbor').ok);
+ const restored=M.restoreSave(baseline);
+ assert.equal(restored.insurer,'harbor');
+ assert.equal(restored.patients[0].insurer,'cedar');
+ assert.equal(M.careFee(restored,restored.patients[0],'pharmacy'),Math.round(M.ROOM_TYPES.pharmacy.fee*115/100));
+ assert.equal(M.careFee(restored,restored.patients[0],'gp'),M.ROOM_TYPES.gp.fee);
+ assert.ok(M.selectInsurer(restored,null).ok);
+ assert.equal(restored.insurer,null);
+ assert.equal(restored.patients[0].insurer,'cedar');
+});
 test('research needs actual staff in a furnished lab and persists a partially completed project',()=>{
  const s=hospital();assert.ok(M.startResearch(s,'protocols').ok);run(s,20);assert.equal(s.research.active.progress,0);
  const lab=room(s,'research',8,10);M.hire(s,'researcher');run(s,45);assert.ok(s.research.active.progress>0);
@@ -115,6 +144,20 @@ test('fees, triage and diagnostic policies change the actual care calculations',
  assert.ok(M.setPolicy(s,'diagnosis','fast').ok);assert.ok(M.serviceDuration(s,r)<normal);assert.ok(M.diagnosisConfidence(s,r,a)<confidence);
  M.setPolicy(s,'diagnosis','thorough');assert.ok(M.diagnosisConfidence(s,r,a)>confidence);assert.ok(M.serviceDuration(s,r)>normal);
  const first=visitor(s),urgent=visitor(s,{health:35,urgency:4});assert.ok(M.queuePriority(s,first,urgent)<0);M.setPolicy(s,'queue','urgent');assert.ok(M.queuePriority(s,first,urgent)>0);assert.equal(M.setPolicy(s,'fees',999).ok,false);
+});
+test('per-treatment prices scale one department fee and strain only that queue',()=>{
+ const s=hospital(),p=visitor(s),base=M.careFee(s,p,'pharmacy'),gp=M.careFee(s,p,'gp');
+ assert.equal(M.treatmentPrice(s,'pharmacy'),100);assert.equal(M.priceStrain(s,'pharmacy'),1);
+ assert.ok(M.setTreatmentPrice(s,'pharmacy',150).ok);assert.equal(M.careFee(s,p,'pharmacy'),Math.round(base*1.5));assert.equal(M.careFee(s,p,'gp'),gp);
+ M.setPolicy(s,'fees',125);assert.equal(M.careFee(s,p,'pharmacy'),Math.round(M.ROOM_TYPES.pharmacy.fee*1.25*1.5));
+ assert.ok(M.priceStrain(s,'pharmacy')>1&&M.priceStrain(s,'ward')===1);
+ assert.equal(M.setTreatmentPrice(s,'pharmacy',140).ok,false);assert.equal(M.setTreatmentPrice(s,'toilets',125).ok,false);
+ const queued=visitor(s,{stage:'pharmacy',state:'queue',patience:80}),other=visitor(s,{stage:'ward',state:'queue',patience:80});
+ s.open=false;for(const r of s.rooms)r.closed=true;M.tick(s,5);assert.ok(queued.patience<other.patience);
+ const restored=M.restoreSave(JSON.parse(JSON.stringify(s)));assert.ok(restored);assert.equal(restored.treatmentPrices.pharmacy,150);
+ const old=JSON.parse(JSON.stringify(s));delete old.treatmentPrices;const legacy=M.restoreSave(old);assert.ok(legacy);assert.equal(M.treatmentPrice(legacy,'pharmacy'),100);
+ const bad=JSON.parse(JSON.stringify(s));bad.treatmentPrices.pharmacy=7;assert.equal(M.restoreSave(bad),null);
+ assert.ok(M.setTreatmentPrice(s,'pharmacy',100).ok);assert.deepEqual(s.treatmentPrices,{});
 });
 test('a failed treatment gets a second opinion, without charging a cure fee',()=>{
  const s=hospital(),r=s.rooms.find(r=>r.type==='pharmacy'),a=s.staff.find(a=>a.id===r.staff);run(s,30);a.energy=30;s.cleanliness=20;s.seed=123456;
@@ -198,4 +241,122 @@ test('firing a permanent provider promotes their temporary cover into the vacant
 test('a rehabilitation referral physically completes diagnosis, physiotherapy and ward aftercare',()=>{
  const s=hospital();s.cured=22;room(s,'physio',8,16);M.hire(s,'specialist');run(s,30);const before=s.cured,p=visitor(s,{condition:9,confidence:.99});run(s,150);
  assert.equal(s.cured,before+1);assert.deepEqual(p.careHistory.map(h=>h.stage),['physio','ward']);assert.equal(s.stock.linen,22);assert.ok(s.rooms.find(r=>r.type==='physio').busyTime>0);assert.ok(M.validSave(s));
+});
+test('campaign sites unlock in sequence, enforce the short challenge goal and preserve unlocks',()=>{
+ const s=hospital();assert.equal(M.openCampaignSite(s,'harbor_clinic').ok,false);
+ s.cured=30;s.reputation=70;M.tick(s,.1);assert.ok(s.campaign.completed.includes('st_margin'));assert.ok(s.campaign.unlocked.includes('harbor_clinic'));
+ const opened=M.openCampaignSite(s,'harbor_clinic');assert.ok(opened.ok);const ch=opened.state;
+ assert.equal(ch.site,'harbor_clinic');assert.equal(ch.cash,48000);assert.equal(ch.siteDeadline,540);
+ const failed=structuredClone(ch);failed.lost=3;M.tick(failed,.1);assert.equal(failed.siteFailed,true);assert.ok(failed.ended);
+ ch.cured=12;ch.reputation=65;ch.lost=1;M.tick(ch,.1);assert.ok(ch.campaign.completed.includes('harbor_clinic'));assert.ok(ch.campaign.unlocked.includes('summit_general'));
+ const summit=M.openCampaignSite(ch,'summit_general');assert.ok(summit.ok);assert.equal(summit.state.cash,85000);
+ const restored=M.restoreSave(JSON.parse(JSON.stringify(summit.state)));assert.ok(restored);assert.equal(restored.site,'summit_general');assert.ok(restored.campaign.unlocked.includes('summit_general'));
+});
+test('stairs and lifts unlock the second storey and route staff and patients between floors',()=>{
+ const s=hospital();assert.equal(M.canBuild(s,'ward',12,4,4,4,1).ok,false);
+ const stair=M.placeItem(s,'stairs',10,16,0,0);assert.ok(stair.ok,stair.error);
+ assert.equal(M.canBuild(s,'ambulance_bay',12,4,4,4,1).ok,false);
+ const built=M.buildRoom(s,'ward',12,4,4,4,1);assert.ok(built.ok,built.error);const upperWard=built.room;assert.equal(upperWard.floor,1);
+ let bedPlaced=false;for(let z=4;z<8&&!bedPlaced;z++)for(let x=12;x<16&&!bedPlaced;x++)if(M.canPlace(s,'bed',x,z,0,1).ok){assert.ok(M.placeItem(s,'bed',x,z,0,1).ok);bedPlaced=true;}
+ assert.ok(bedPlaced);
+ assert.equal(M.removeItem(s,stair.item.id).ok,false);
+ const lift=M.placeItem(s,'lift',16,16,0,0);assert.ok(lift.ok,lift.error);assert.ok(M.removeItem(s,stair.item.id).ok);
+ const nurse=M.hire(s,'nurse').staff;assert.equal(nurse.room,upperWard.id);
+ const path=M.pathfind(s,M.ENTRY,M.doorOutside(upperWard));assert.ok(path&&path.some(n=>n.floor===1));
+ run(s,40);assert.equal(nurse.floor,1);
+ const p=visitor(s,{condition:2,stage:'ward',room:upperWard.id,diagnosed:true,confidence:.99}),before=s.cured;
+ run(s,80);assert.equal(s.cured,before+1);assert.ok(M.restoreSave(JSON.parse(JSON.stringify(s))));
+});
+test('laboratory queue processes samples at a lab bench separately from scanners and raises confidence',()=>{
+ const s=hospital();const pathLab=room(s,'pathology',8,10,4,4);M.hire(s,'researcher');run(s,30);assert.ok(M.roomStatus(s,pathLab).ready);
+ const p=visitor(s,{stage:'pharmacy',diagnosed:true,confidence:.72}),beforeCash=s.cash;
+ assert.ok(M.submitLabSample(s,p.id).ok);assert.equal(M.submitLabSample(s,p.id).ok,false);assert.equal(s.labQueue.length,1);
+ run(s,4);assert.ok(s.labQueue.length===1&&s.labQueue[0].progress>0);
+ const copy=M.restoreSave(JSON.parse(JSON.stringify(s)));assert.equal(copy.labQueue[0].progress,s.labQueue[0].progress);
+ run(copy,12);assert.equal(copy.labQueue.length,0);
+ const updated=copy.patients.find(x=>x.id===p.id);assert.ok(updated.labTested);assert.ok(updated.confidence>.84);assert.ok(copy.cash>beforeCash);
+});
+test('hard cases let the player order individual follow-up, lab and scan examinations',()=>{
+ const s=hospital();s.cured=6;room(s,'scanner',18,16,4,4);M.hire(s,'specialist');room(s,'pathology',8,10,4,4);M.hire(s,'researcher');run(s,30);
+ const rx=s.rooms.find(r=>r.type==='pharmacy');rx.closed=true;
+ const p=visitor(s,{stage:'pharmacy',diagnosed:true,confidence:.62});
+ assert.equal(M.orderPatientExam(s,p.id,'interview').ok,false);
+ assert.ok(M.flagHardCase(s,p.id).ok);
+ assert.ok(M.orderPatientExam(s,p.id,'lab').ok);assert.equal(M.orderPatientExam(s,p.id,'lab').ok,false);
+ run(s,15);assert.ok(p.confidence>.74);
+ p.state='queue';p.room=null;const confBeforeScan=p.confidence;
+ assert.ok(M.orderPatientExam(s,p.id,'scan').ok);assert.equal(p.stage,'scanner');assert.equal(p.nextExam,'scan');
+ run(s,35);assert.equal(p.nextExam,null);assert.ok(p.confidence>confBeforeScan+.1);assert.equal(p.stage,'pharmacy');
+});
+test('room prefabs save furnished layouts and stamp complete rooms atomically',()=>{
+ const s=hospital(),gp=s.rooms.find(r=>r.type==='gp');
+ const saved=M.saveRoomPrefab(s,gp.id,'Standard GP');assert.ok(saved.ok,saved.error);assert.equal(s.prefabs.length,1);
+ const cost=M.prefabCost(saved.prefab),cash=s.cash,beforeItems=s.items.length;
+ const stamped=M.stampPrefab(s,saved.prefab.id,18,16,0);assert.ok(stamped.ok,stamped.error);
+ assert.equal(s.cash,cash-cost);assert.equal(M.roomItems(s,stamped.room).length,M.roomItems(s,gp).length);assert.equal(s.items.length,beforeItems+saved.prefab.items.length);
+ assert.equal(M.stampPrefab(s,saved.prefab.id,18,16,0).ok,false);
+ const restored=M.restoreSave(JSON.parse(JSON.stringify(s)));assert.equal(restored.prefabs.length,1);assert.ok(M.deletePrefab(restored,saved.prefab.id).ok);assert.equal(restored.prefabs.length,0);
+});
+test('ambulance bay brings timed emergency arrivals along a clear path and pays a timely cure bonus',()=>{
+ const s=hospital();const bay=room(s,'ambulance_bay',8,16,4,4);run(s,30);M.setOpen(s,true);s.ambulanceTimer=1;s.arrival=999;
+ run(s,2);const ambPatients=s.patients.filter(p=>p.ambulance);assert.equal(ambPatients.length,2);assert.ok(ambPatients.every(p=>p.urgency===4&&p.ambulanceDeadline>s.time));
+ const p=ambPatients[0],rx=s.rooms.find(r=>r.type==='pharmacy');p.condition=0;p.diagnosed=true;p.confidence=.99;p.stage='pharmacy';p.room=rx.id;p.state='service';p.progress=100;s.seed=1;
+ const cash=s.cash;M.tick(s,.1);assert.equal(s.ambulanceSaved,1);assert.ok(s.cash>=cash+650);
+ // Blocking the bay door triggers a blocked warning and reputation penalty.
+ const rep=s.reputation,bOut=M.doorOutside(bay);s.items.push({id:s.nextId++,type:'plant',x:bOut.x,z:bOut.z,rotation:0,room:null,floor:0});s.revision++;
+ s.ambulanceTimer=.1;M.tick(s,.2);assert.ok(s.reputation<rep);assert.ok(s.log.some(l=>l.title==='Ambulance bay blocked'));
+});
+test('Bureaucratic blues requires its dedicated decompression pod in addition to a Psychiatry room',()=>{
+ const s=hospital();s.cured=10;const psych=room(s,'psychiatry',8,10,4,4);M.hire(s,'doctor');run(s,30);
+ const blues=visitor(s,{condition:6,stage:'psychiatry',diagnosed:true,confidence:.99});
+ const phantom=visitor(s,{condition:7,stage:'psychiatry',diagnosed:true,confidence:.99});
+ assert.equal(M.roomFitsPatient(s,psych,blues),false);assert.equal(M.roomFitsPatient(s,psych,phantom),true);
+ run(s,8);assert.equal(blues.room,null);
+ let placed=false;for(let z=10;z<14&&!placed;z++)for(let x=8;x<12&&!placed;x++)if(M.canPlace(s,'calm_pod',x,z).ok){assert.ok(M.placeItem(s,'calm_pod',x,z).ok);placed=true;}
+ assert.ok(placed);assert.equal(M.roomFitsPatient(s,psych,blues),true);
+ const curedBefore=s.cured;run(s,70);assert.ok(s.cured>curedBefore);assert.equal(blues.state,'exit');
+});
+test('surge day floods reception unless an isolation bay diverts and cures surge patients',()=>{
+ const s=hospital();M.setOpen(s,true);assert.ok(M.startSurgeDay(s).ok);assert.equal(s.surge.active,true);
+ run(s,20);const crowded=s.patients.filter(p=>p.surge&&p.stage!=='isolation');assert.ok(crowded.length>0);
+ const iso=room(s,'isolation',8,16,4,4);M.hire(s,'nurse');run(s,35);assert.ok(M.roomStatus(s,iso).ready);
+ const beforeTreated=s.surge.treated;run(s,55);assert.ok(s.surge.treated>beforeTreated);
+ run(s,60);assert.equal(s.surge.active,false);
+});
+test('extra decor lowers patient boredom and the year-end award rewards high happiness',()=>{
+ const s=M.fresh();
+ const bored=visitor(s,{x:5.5,z:5.5,stage:'pharmacy',state:'queue',boredom:20});
+ const entertained=visitor(s,{x:20.5,z:5.5,stage:'pharmacy',state:'queue',boredom:20});
+ assert.ok(M.placeItem(s,'plant',19,5).ok);assert.ok(M.placeItem(s,'radiator',21,5).ok);
+ run(s,30);assert.ok(entertained.boredom<bored.boredom);
+ s.day=6;s.cured=10;s.satisfaction=84;s.reputation=72;const cash=s.cash;
+ const award=M.evaluateYearAward(s);assert.ok(award.won);assert.equal(s.awardsWon,1);assert.equal(s.cash,cash+4000);
+ s.day=11;s.satisfaction=60;const missed=M.evaluateYearAward(s);assert.equal(missed.won,false);assert.equal(s.awardsWon,1);
+});
+test('staffed café and gift counter relieve visitor needs and earn revenue without litter',()=>{
+ const s=hospital();const cafe=room(s,'cafe',8,10,4,4),gift=room(s,'gift_shop',8,16,4,4);
+ M.hire(s,'attendant');M.hire(s,'attendant');run(s,35);assert.ok(M.roomStatus(s,cafe).ready);assert.ok(M.roomStatus(s,gift).ready);
+ const p1=visitor(s,{x:12.5,z:12.5,thirst:80,boredom:65,stage:'pharmacy',state:'queue'});
+ const p2=visitor(s,{x:12.5,z:16.5,thirst:10,boredom:65,stage:'pharmacy',state:'queue'});
+ const earned=s.earned;run(s,30);
+ assert.ok(p1.thirst<30||p1.boredom<45);assert.ok(p2.boughtGift);assert.ok(s.earned>=earned+80);assert.equal(s.litter.length,0);
+});
+test('outreach teams depart off-site and return with supplies or community case grants',()=>{
+ const s=hospital();s.stock.medicine=4;run(s,30);
+ const res=M.dispatchOutreach(s,'supplies');assert.ok(res.ok,res.error);
+ const away=s.staff.find(a=>a.outreach);assert.ok(away&&away.type==='janitor');assert.equal(M.fire(s,away.id).ok,false);
+ run(s,62);assert.equal(s.outreach,null);assert.equal(away.outreach,null);assert.ok(s.stock.medicine>=20);
+ const cashBefore=s.cash,curedBefore=s.cured;
+ assert.ok(M.dispatchOutreach(s,'field_case').ok);assert.equal(s.staff.filter(a=>a.outreach).length,2);
+ run(s,77);assert.equal(s.outreach,null);assert.equal(s.cured,curedBefore+1);assert.ok(s.cash>cashBefore+2000);assert.equal(s.outreachCompleted,2);
+});
+test('themed wards repaint the room and award extra reputation when matched to patients',()=>{
+ const s=hospital(),ward=s.rooms.find(r=>r.type==='ward'),gp=s.rooms.find(r=>r.type==='gp');
+ assert.equal(M.setRoomTheme(s,gp.id,'botanical').ok,false);
+ const cash=s.cash;assert.ok(M.setRoomTheme(s,ward.id,'botanical').ok);assert.equal(ward.theme,'botanical');assert.equal(s.cash,cash-450);
+ assert.equal(M.wardThemeMatches(ward,2),true);assert.equal(M.wardThemeMatches(ward,3),false);
+ const sPlain=structuredClone(s);M.setRoomTheme(sPlain,ward.id,'standard');
+ const runCase=st=>{run(st,30);const w=st.rooms.find(r=>r.type==='ward'),p=visitor(st,{condition:2,stage:'ward',room:w.id,state:'service',progress:100,diagnosed:true,confidence:.99});st.seed=1;st.reputation=50;M.tick(st,.1);return st.reputation;};
+ assert.ok(runCase(s)>runCase(sPlain));
+ const restored=M.restoreSave(JSON.parse(JSON.stringify(s)));assert.equal(restored.rooms.find(r=>r.type==='ward').theme,'botanical');
 });

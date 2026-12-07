@@ -1,0 +1,12 @@
+# Run with --smoke to initialize the device graphics profile.
+until 300 =Options
+click =Options
+until 120 =More settings
+click =More settings
+until 120 =Graphics
+click =Graphics
+until 120 =Auto
+click =Auto
+until 120 =Custom
+click =Custom
+until 120 =Frame rate limit

@@ -7,7 +7,7 @@ import {resolve,join,extname} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const root=resolve(process.argv[2]||'.'),out=resolve(process.argv[3]||'/tmp/perpetual-care-browser-play');mkdirSync(out,{recursive:true});
 const parent=resolve(root,'..');
-const dep=[root,...readdirSync(parent).map(p=>join(parent,p))].find(p=>existsSync(join(p,'node_modules/playwright-core')));
+const dep=[root,'/',...readdirSync(parent).map(p=>join(parent,p))].find(p=>existsSync(join(p,'node_modules/playwright-core')));
 if(!dep)throw new Error('playwright-core is required in the game or a sibling game');
 const {chromium}=createRequire(join(dep,'package.json'))('playwright-core');
 const helper=process.env.STARHERMIT_CHROME_HELPER||join(parent,'tools/gpu-chrome.mjs');
@@ -24,7 +24,7 @@ const types={'.js':'text/javascript','.json':'application/json','.html':'text/ht
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://x').pathname;
  if(path==='/__play.html'){
-  const data=JSON.stringify({entry,manifest,runtime:{play:restore?restoreScript:script,...(settingsOnly?{}:{quality:'molecular'}),ephemeral:false}}).replaceAll('<','\\u003c');
+  const data=JSON.stringify({entry,manifest,runtime:{play:restore?restoreScript:script,quality:'quantum',ephemeral:false}}).replaceAll('<','\\u003c');
   res.writeHead(200,{'content-type':'text/html'}).end(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden}canvas{width:100%;height:100%;display:block}</style></head><body><canvas></canvas><script type="application/json" id="check">${data}</script><script type="module" src="/__driver.mjs"></script></body></html>`);return;
  }
  if(path==='/__driver.mjs'){res.writeHead(200,{'content-type':'text/javascript'}).end("const options=JSON.parse(document.querySelector('#check').textContent);const {start}=await import(options.entry);start({manifest:options.manifest,package:new URL('./',location.href),canvas:document.querySelector('canvas'),runtime:options.runtime}).catch(e=>console.error(e));");return;}
@@ -47,9 +47,9 @@ try{
   if(settingsOnly)script='frames 30\nclick =Options\nframes 10\nexpect Graphics quality\nsave quality-menu\n';
   const viewport=name==='phone'?{width:390,height:844}:{width:1440,height:1000};
   const ctx=await browser.newContext({viewport,isMobile:name==='phone',hasTouch:name==='phone'}),page=await ctx.newPage(),problems=[];
-  page.on('pageerror',e=>problems.push(e.message));page.on('console',m=>{if(['error','warning'].includes(m.type())&&!/^No available adapters\.$|GL Driver Message/.test(m.text()))problems.push(m.type()+': '+m.text());});
+  page.on('console',m=>console.log('C',m.type(),m.text().slice(0,200)));page.on('requestfailed',r=>console.log('RF',r.url().slice(0,150)));page.on('pageerror',e=>problems.push(e.message));page.on('console',m=>{if(['error','warning'].includes(m.type())&&!/^No available adapters\.$|GL Driver Message/.test(m.text()))problems.push(m.type()+': '+m.text());});
   await page.goto(url,{waitUntil:'load',timeout:120000});
-  await page.waitForFunction(()=>globalThis.starhermitResults?.lines?.some(l=>/^(PASS|FAIL)/.test(l))||document.documentElement.dataset.starhermit==='error',null,{timeout:180000});
+  await page.waitForFunction(()=>globalThis.starhermitResults?.lines?.some(l=>/^(PASS|FAIL)/.test(l))||document.documentElement.dataset.starhermit==='error',null,{timeout:180000}).catch(async e=>{await page.screenshot({path:join(out,name+'-timeout.png')});console.log('TIMEOUT',JSON.stringify({problems,state:await page.evaluate(()=>({s:document.documentElement.dataset.starhermit,t:document.body.innerText.slice(0,500),r:globalThis.starhermitResults}))}));throw e;});
   const state=await page.evaluate(()=>({state:document.documentElement.dataset.starhermit,results:globalThis.starhermitResults,store:Object.fromEntries(Object.entries(localStorage))}));
   const pass=state.results?.lines?.some(l=>l.startsWith('PASS'))&&!state.results?.lines?.some(l=>l.startsWith('FAIL'))&&problems.length===0;
   writeFileSync(join(out,name+'.json'),JSON.stringify({pass,...state,problems},null,2));await page.screenshot({path:join(out,name+'.png')});

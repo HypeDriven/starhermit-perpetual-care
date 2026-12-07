@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 const core=readFileSync(new URL('../src/l10n/text-core.js',import.meta.url),'utf8');
 const {createTextTranslator}=await import('data:text/javascript;base64,'+Buffer.from(core).toString('base64'));
 function setup(){
@@ -33,7 +33,8 @@ test('translated text is wrapped before layout and cached labels refresh after a
  assert.equal(t.text('Play'),'Spelen');messages.play='Jouer';t.clear();assert.equal(t.text('Play'),'Jouer');
 });
 test('every installed table uses the complete source catalog and stable short message IDs',()=>{
- const tables=JSON.parse(readFileSync(new URL('../assets/strings.json',import.meta.url),'utf8'));
+ const directory=new URL('../assets/l10n/strings/',import.meta.url);
+ const tables=Object.fromEntries(readdirSync(directory).map(name=>[name.replace(/\.json$/,''),JSON.parse(readFileSync(new URL(name,directory),'utf8'))]));
  const index=JSON.parse(readFileSync(new URL('../assets/localization/messages.json',import.meta.url),'utf8'));
  const english=tables['en-US'];assert.ok(Object.keys(english).length>100);
  for(const [source,id]of Object.entries(index.direct)){assert.ok(id.length<=256);assert.equal(english[id],source);assert.ok(!/\bfn\s+\w+\s*\(|\buniforms?\.|#include/.test(source),'shader source is not a message');}

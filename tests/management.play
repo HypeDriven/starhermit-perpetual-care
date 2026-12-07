@@ -124,6 +124,10 @@ frames 4
 click Urgent first
 click Thorough
 frames 5
+expect Prices per treatment
+click GP 125%
+frames 5
+expect Treatment price updated.
 save policies
 click =Back to hospital
 frames 4
@@ -150,13 +154,6 @@ click =Back to hospital
 frames 4
 frames 120
 save developed-hospital
-click =Options
-frames 4
-frames 10
-expect Frame rate limit
-save graphics
-key Escape 1
-frames 5
 key Space 1
 frames 5
 save final

@@ -1,0 +1,35 @@
+# viewport 390x844@3
+until 600 =Manage
+touch =Manage
+until 90 =Insurers
+touch =Insurers
+until 90 =✓ No insurer
+expect =Pharmacy
+touch =Cedar Mutual
+until 90 =✓ Cedar Mutual
+touch =Back to hospital
+until 90 =Manage
+touch =Open
+touch =4×
+until 300 =1 patients
+touch =Manage
+until 90 =Insurers
+touch =Insurers
+until 90 =✓ Cedar Mutual
+expect =1
+save insurer-first-referral
+expect =Ward
+touch =Harbor Mutual
+until 90 =✓ Harbor Mutual
+expect =1
+touch =Back to hospital
+until 90 =Manage
+touch =Manage
+until 90 =Insurers
+touch =Insurers
+until 90 =✓ Harbor Mutual
+save insurer-choice
+touch =No insurer
+until 90 =✓ No insurer
+touch =Back to hospital
+until 90 =Manage

@@ -1,0 +1,64 @@
+# viewport 1440x1000@1
+frames 15
+expect PERPETUAL CARE
+click =Rooms
+frames 4
+click GP office
+frames 4
+drag 815 274 815 384 20
+frames 5
+expect Build room
+click Build room
+frames 8
+click 815 274
+frames 5
+click 835 288
+frames 5
+click =Staff
+frames 4
+click Hire Doctor
+frames 5
+click =Rooms
+frames 4
+click Ward
+frames 4
+drag 995 562 995 672 20
+frames 5
+expect Build room
+click Build room
+frames 8
+click 995 562
+frames 5
+click =Staff
+frames 4
+click Hire Nurse
+frames 5
+click =Manage
+frames 4
+click =Rooms
+frames 4
+expect Save prefab
+click Save prefab
+frames 5
+expect Prefab saved
+click Botanical
+frames 5
+expect Ward theme updated.
+click =Outreach
+frames 4
+expect Supply run
+expect Community difficult case
+click =Campaign
+frames 4
+expect St. Margin Hospital
+expect Harbor Challenge Clinic
+expect Summit General
+click =Back to hospital
+frames 4
+click =1F
+frames 5
+expect Viewing upper storey
+click =2F
+frames 5
+expect Viewing ground floor
+save expansion-verified

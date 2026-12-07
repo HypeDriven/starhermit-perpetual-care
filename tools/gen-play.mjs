@@ -26,7 +26,7 @@ if(depth){
  build('research','Research lab',8,10,4,4);place(8,10);hire('Researcher');
  select('Manage');select('Research');command('expect Diagnostic protocols');command('click Fund $2,200');command('frames 5');command('save research');select('Back to hospital');
  select('Manage');select('People');command('click Train $900');command('frames 5');command('click +10% pay');command('frames 5');command('save staff-development');select('Back to hospital');
- select('Manage');select('Rooms');command('click Upgrade $2,440');command('frames 5');command('save refit');select('Policies');command('click Urgent first');command('click Thorough');command('frames 5');command('save policies');select('Back to hospital');
+ select('Manage');select('Rooms');command('click Upgrade $2,440');command('frames 5');command('save refit');select('Policies');command('click Urgent first');command('click Thorough');command('frames 5');command('expect Prices per treatment');command('click GP 125%');command('frames 5');command('expect Treatment price updated.');command('save policies');select('Back to hospital');
 }
 if(operations){
  // Exercise paid expansion and free relocation before the hospital opens.

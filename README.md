@@ -34,6 +34,7 @@ Open **Manage** or press **M**. Planning at this desk pauses the simulation; res
 - **Patient flow:** toggle **Flow** or press **L** for coloured walking routes, room utilisation and estimated queue delays. Selecting a patient highlights their current route. The Rooms screen also tracks actual average waiting time, patients in care and completed procedures.
 - **Policies:** set fees to 80%, 100% or 125%; choose arrival-order or urgent-first clinical queues; adjust diagnostic thoroughness and preventive maintenance. Lower fees increase demand. Premium fees pay more but patients expect faster service. Preventive maintenance adds $100/day and repairs earlier.
 - **Contracts:** after three cures, accept a community grant, a quality inspection or four urgent emergency referrals. Only one contract runs at a time. Each states its deadline, reward and penalty. Emergency contracts count only the referred patients; inspections require cleanliness and no walkouts or deaths. The main view keeps the active deadline visible.
+- **Insurers:** open **Manage → Insurers**. Cedar Mutual favors Pharmacy referrals, and Harbor Mutual favors Ward referrals. With a plan active, 75% of ordinary arrivals need its department and their completed treatments earn 15% more. You can switch plans or return to the normal mix at any time. Existing patients keep their coverage, and emergency referrals remain separate.
 
 The two-star goal adds seventy cures, 75 reputation, two discoveries and two trained employees. Three stars require 130 cures, 85 reputation, three completed contracts, five discoveries and three level-III rooms. Development grants are awarded once per rating. Daily reports show that day's income, expenses, cures and losses.
 
@@ -61,7 +62,7 @@ The responsive touch layout provides the same construction tools. Swipe the cata
 
 ## Development and verification
 
-The package runs natively and in browsers through **StarHermit Engine 1.47.0**. It has no runtime npm dependencies. `src/model.js` handles construction, navigation and hospital life; `src/management.js` handles development, policy and contracts; `src/operations.js` handles stock, deliveries and care plans; all simulation modules are deterministic and independent of the engine. `src/catalogue.js` defines the content. `src/render.js` renders the hospital; `src/main.js` and `src/management-ui.js` provide its interface; `src/sound.js` plays audio on the engine's shared buses.
+The package runs natively and in browsers through **StarHermit Engine 1.58.0**. It has no runtime npm dependencies. `src/model.js` handles construction, navigation and hospital life; `src/management.js` handles development, policy and contracts; `src/operations.js` handles stock, deliveries and care plans; all simulation modules are deterministic and independent of the engine. `src/catalogue.js` defines the content. `src/render.js` renders the hospital; `src/main.js` and `src/management-ui.js` provide its interface; `src/sound.js` plays audio on the engine's shared buses.
 
 ```sh
 npm test                 # construction, routing, treatment, staffing, finances, saves
@@ -72,7 +73,7 @@ npm run test:management  # research, training, refits, policies and contracts
 npm run test:operations  # expansion, relocation, storage, ordering, flow and saves
 ```
 
-Set `STARHERMIT` to your engine executable if it is not in the standard `~/sh/runtime/1.47.0/` location. Browser checks use Playwright from this game or a neighboring project and the shared `~/games/tools/gpu-chrome.mjs` helper; `STARHERMIT_CHROME_HELPER` can override that helper.
+Set `STARHERMIT` to your engine executable if it is not in the standard `~/sh/runtime/1.58.0/` location. Browser checks use Playwright from this game or a neighboring project and the shared `~/games/tools/gpu-chrome.mjs` helper; `STARHERMIT_CHROME_HELPER` can override that helper.
 
 `node tools/gen-play.mjs`, `node tools/gen-play.mjs --phone`, `node tools/gen-play.mjs --depth` and `node tools/gen-play.mjs --operations` regenerate the construction, touch and management play scripts. Native checks execute them with `starhermit . --render-check --guest --script tests/publish.play --quality molecular`, substituting `tests/phone.play` or `tests/management.play` as appropriate. They exercise the actual construction and management interfaces, run treatments and persist progress.
 
