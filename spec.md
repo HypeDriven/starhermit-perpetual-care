@@ -56,9 +56,9 @@ Waiting patients accumulate boredom, which extra nearby decor, benches, cafés a
 
 The Outreach desk dispatches available staff off-site on timed missions: a caretaker **Supply run** returning with medicines, linen and sterile kits, or a doctor-and-nurse **Community difficult case** returning with a cash grant, reputation, cure credit and staff experience. Spare staff cover departed employees' rooms until they return.
 
-## Engine 1.58.0
+## Engine 1.62.0
 
-Browser play uses StarHermit 1.58.0, with Auto and Custom graphics settings controlling the hospital's effects and render resolution. Automatic ray-traced shadows are enabled on supported Vulkan devices, with mapped-shadow fallbacks elsewhere. Packaging creates block-compressed runtime textures and compressed glTF copies, retaining original image fallbacks.
+Browser play uses StarHermit 1.62.0, with Auto and Custom graphics settings controlling the hospital's effects and render resolution. Automatic ray-traced shadows are enabled on supported Vulkan devices, with mapped-shadow fallbacks elsewhere. Packaging creates block-compressed runtime textures and compressed glTF copies, retaining original image fallbacks.
 
 Browser rendering uses the engine's asynchronous pipeline creation so newly encountered materials do not stall the page. Native play retains the engine's synchronous pipeline behavior. Higher graphics tiers use native object motion blur for staff, patients and deliveries while camera movement stays sharp; the runtime's Motion blur and Reduce motion preferences remain authoritative.
 
